@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
+// AXIS: cada tela depende do usuário logado, então a renderização é dinâmica.
+// cacheComponents fica desligado de propósito (ver docs/decisoes.md, ADR-11).
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {
@@ -12,6 +11,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  poweredByHeader: false,
 };
 
 export default nextConfig;

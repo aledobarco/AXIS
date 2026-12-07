@@ -1,26 +1,134 @@
 @import "tailwindcss";
 
+/* AXIS Design System: tokens (ver docs/design-system.md) */
+@theme {
+  --color-bg: #0a0a0b;
+  --color-surface-1: #111113;
+  --color-surface-2: #17171a;
+  --color-surface-3: #1f1f23;
+  --color-line: #26262b;
+  --color-line-strong: #34343a;
+  --color-ink: #f4f1ea;
+  --color-ink-2: #a3a09a;
+  --color-ink-3: #8a877f;
+  --color-gold: #c9b37e;
+  --color-gold-light: #e3d3a8;
+  --color-gold-deep: #9c8656;
+  --color-positive: #6fbf8e;
+  --color-negative: #e0796b;
+  --color-warning: #d9a55b;
+  --color-info: #7fa7d9;
+
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+
+  --radius-sm: 6px;
+  --radius-card: 12px;
+  --radius-panel: 16px;
+  --ease-axis: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-2);
+  font-weight: 500;
+}
+
+.card {
+  background: var(--color-surface-1);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  min-width: 0;
+}
+
+.field {
+  width: 100%;
+  height: 40px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  color: var(--color-ink);
+  font-size: 14px;
+}
+.field:focus {
+  outline: 2px solid var(--color-gold-deep);
+  outline-offset: 1px;
+}
+select.field {
+  appearance: none;
+}
+textarea.field {
+  height: auto;
+  padding: 10px 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--color-line-strong);
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+  transition: background 150ms var(--ease-axis), border-color 150ms var(--ease-axis);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--color-surface-3);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-gold {
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+  color: var(--color-bg);
+}
+.btn-gold:hover {
+  background: var(--color-gold-light);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: var(--color-gold-deep);
+  color: var(--color-gold-light);
+}
+
+/* Privacidade na tela: oculta valores */
+[data-hide-values="true"] .sensitive {
+  filter: blur(9px);
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
