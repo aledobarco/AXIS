@@ -1,12 +1,20 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string; message?: string } | undefined;
 
-const siteUrl = () => process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+/** URL do app: variável de ambiente ou a origem da própria requisição (funciona em qualquer deploy). */
+async function siteUrl() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
+  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  return `${proto}://${host}`;
+}
 
 const credentials = z.object({
   email: z.string().trim().email("Informe um e-mail válido."),
@@ -47,7 +55,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.name },
-      emailRedirectTo: `${siteUrl()}/auth/confirm?next=/overview`,
+      emailRedirectTo: `${await siteUrl()}/auth/confirm?next=/overview`,
     },
   });
   if (error) return { error: error.message };
@@ -60,7 +68,7 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
   if (!email.success) return { error: "Informe um e-mail válido." };
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email.data, {
-    redirectTo: `${siteUrl()}/auth/confirm?next=/update-password`,
+    redirectTo: `${await siteUrl()}/auth/confirm?next=/update-password`,
   });
   // Mesma resposta exista ou não a conta, para não revelar e-mails cadastrados.
   return { message: "Se o e-mail estiver cadastrado, você receberá um link para criar uma nova senha." };
