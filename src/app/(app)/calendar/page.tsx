@@ -8,6 +8,7 @@ import { EventFields, TaskFields } from "@/components/quick-add";
 import { DeleteButton } from "@/components/delete-button";
 import { createEvent, createTask, deleteEvent, deleteTask } from "@/modules/calendar/actions";
 import { TaskCheckbox } from "./task-checkbox";
+import { CalendarFeeds, type Feed } from "./feeds";
 
 export const metadata: Metadata = { title: "Calendar" };
 
@@ -28,15 +29,16 @@ export default async function CalendarPage() {
   await requireUser();
   const today = todayISO();
   const supabase = await createClient();
-  const [events, tasks, goals] = await Promise.all([
+  const [events, tasks, goals, feeds] = await Promise.all([
     supabase
       .from("events")
-      .select("id,title,kind,starts_at,ends_at,all_day,location,important,source")
+      .select("id,title,kind,starts_at,ends_at,all_day,location,important,source,reminder_minutes,calendar_feeds(name)")
       .gte("starts_at", `${today}T03:00:00Z`)
       .lt("starts_at", `${addDaysISO(today, 31)}T03:00:00Z`)
       .order("starts_at"),
     supabase.from("tasks").select("id,title,due_on,priority,status,source").neq("status", "cancelled").order("status").order("due_on", { nullsFirst: false }),
     supabase.from("goals").select("id,name").in("status", ["active", "planned"]).order("name"),
+    supabase.from("calendar_feeds").select("id,name,provider,last_synced_at,last_error,events_count").order("created_at"),
   ]);
 
   const groups = new Map<string, NonNullable<typeof events.data>>();
@@ -78,8 +80,16 @@ export default async function CalendarPage() {
                           <span className="block text-sm">{e.important && <span className="text-gold mr-1.5" aria-label="Importante">●</span>}{e.title}</span>
                           <span className="text-xs text-ink-3">{KIND[e.kind]}{e.location ? ` · ${e.location}` : ""}{conflicts.has(e.id) ? <span className="text-warning"> · conflito de horário</span> : null}</span>
                         </span>
-                        {e.source === "demo" && <SourceBadge source="demo" />}
-                        <DeleteButton action={deleteEvent} fields={{ id: e.id }} />
+                        {e.source === "integration" ? (
+                          <span className="text-[11px] px-2 py-0.5 rounded-full border border-[#355543] text-positive whitespace-nowrap">
+                            {(e.calendar_feeds as unknown as { name: string } | null)?.name ?? "Integração"}
+                          </span>
+                        ) : (
+                          <>
+                            {e.source === "demo" && <SourceBadge source="demo" />}
+                            <DeleteButton action={deleteEvent} fields={{ id: e.id }} />
+                          </>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -111,6 +121,10 @@ export default async function CalendarPage() {
               </details>
             )}
           </section>
+          <section className="card" aria-labelledby="feeds">
+            <CardHeader id="feeds" title="Calendários conectados" />
+            <div className="mt-4"><CalendarFeeds feeds={(feeds.data ?? []) as Feed[]} /></div>
+          </section>
           <section className="card" aria-labelledby="newev">
             <CardHeader id="newev" title="Novo compromisso" />
             <ActionForm action={createEvent} className="mt-4 grid gap-3 sm:grid-cols-2" submitLabel="Agendar">
@@ -124,7 +138,7 @@ export default async function CalendarPage() {
             </ActionForm>
           </section>
         </div>
-        <p className="col-span-12 text-xs text-ink-3">Visões de semana e mês, projetos e integração com Google Calendar chegam na Fase 2.</p>
+        <p className="col-span-12 text-xs text-ink-3">Lembretes: cada compromisso tem sua antecedência; os alertas aparecem no sino da barra superior. Visões de semana e mês chegam na Fase 2.</p>
       </div>
     </>
   );

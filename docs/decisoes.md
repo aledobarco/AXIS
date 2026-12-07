@@ -16,3 +16,5 @@ Documento vivo. A arquitetura completa está no documento "AXIS | Primeira Entre
 | ADR-13 | Fontes servidas pelo próprio app (`next/font/local`) | Sem chamadas a terceiros a cada acesso; build funciona offline. Geist e Instrument Serif, licença OFL. |
 | ADR-14 | Auditoria append-only por gatilho (`audit_log`) | Todo insert/update/delete gravado com diff; o usuário lê, mas não altera nem apaga. |
 | ADR-15 | Insights da Fase 1 por regras determinísticas | Verificáveis e sem custo. A IA generativa complementa na Fase 4. |
+| ADR-16 | Calendários externos por link privado iCal, somente leitura | Funciona com Google, Outlook e iCloud sem registrar apps OAuth. Só domínios desses provedores são buscados (proteção contra SSRF). Eventos importados não entram na auditoria e o link não aparece nela. Sincronização bidirecional exigirá OAuth (futuro). |
+| ADR-17 | Lembretes calculados a partir de `events.reminder_minutes` | Sem tabela de fila: a central é montada a cada página e o alerta do navegador dispara com o AXIS aberto. Push com o app fechado exigirá service worker e Web Push. |

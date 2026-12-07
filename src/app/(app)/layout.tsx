@@ -5,15 +5,20 @@ import { formatDayLong, todayISO } from "@/lib/format";
 import { MobileNav, Sidebar } from "@/components/sidebar";
 import { QuickAdd } from "@/components/quick-add";
 import { GlobalSearch, HideValuesToggle } from "@/components/topbar-client";
+import { NotificationBell } from "@/components/notifications";
+import { syncStaleFeeds } from "@/modules/calendar/sync";
+import { getNotifications } from "@/modules/calendar/notifications";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
+  await syncStaleFeeds();
   const supabase = await createClient();
-  const [cats, accs, goals, demo] = await Promise.all([
+  const [cats, accs, goals, demo, notifications] = await Promise.all([
     supabase.from("categories").select("id,name,kind").order("name"),
     supabase.from("accounts").select("id,name").eq("archived", false).order("name"),
     supabase.from("goals").select("id,name").in("status", ["active", "planned"]).order("name"),
     supabase.from("accounts").select("id", { count: "exact", head: true }).eq("source", "demo"),
+    getNotifications(),
   ]);
   const initial = (user.name ?? user.email).trim().charAt(0).toUpperCase();
 
@@ -25,6 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <GlobalSearch />
           <div className="ml-auto hidden lg:block text-[13px] text-ink-2">{formatDayLong()}</div>
           <HideValuesToggle />
+          <NotificationBell items={notifications} />
           <QuickAdd
             categories={cats.data ?? []}
             accounts={accs.data ?? []}

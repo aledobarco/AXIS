@@ -13,7 +13,8 @@ Sistema pessoal de gestão integrada da vida: finanças, investimentos, patrimô
 | Lançamento rápido de receita, despesa, compromisso, tarefa e meta em qualquer tela | Importação de CSV, orçamento, parcelas, recorrências (Fase 2) |
 | Financial: lançamentos por mês, categorias, contas e cartões com saldo | Comparativos CDI/IPCA e simuladores (Fase 2) |
 | Investments e Assets: carteira, bens, passivos e demonstrativo do patrimônio | Health, Family, Documents (Fase 3) |
-| Calendar: próximos 30 dias, conflitos de horário, tarefas | AXIS AI generativa (Fase 4) |
+| Calendar: próximos 30 dias, conflitos de horário, tarefas, calendários conectados (Google, Outlook, iCloud) por link iCal, somente leitura, atualizados a cada 15 min | AXIS AI generativa (Fase 4) |
+| Notificações: sino na barra superior com lembrete por compromisso, tarefas do dia e alertas do navegador | Push com o app fechado (Fase 5) |
 | Goals: objetivos por horizonte, progresso manual, por valor ou pelo patrimônio, com ritmo esperado | Exclusão total da conta (Fase 5) |
 | Settings: perfil, dados de exemplo (carregar e remover), exportação LGPD em JSON, auditoria | |
 

@@ -99,8 +99,20 @@ export function EventFields({ today }: { today: string }) {
       <F label="Término">
         <input className="field" type="time" name="end" />
       </F>
-      <F label="Local" className="sm:col-span-2">
+      <F label="Local">
         <input className="field" name="location" maxLength={160} />
+      </F>
+      <F label="Lembrar com antecedência">
+        <select className="field" name="reminder_minutes" defaultValue="60">
+          <option value="0">Na hora</option>
+          <option value="15">15 minutos antes</option>
+          <option value="30">30 minutos antes</option>
+          <option value="60">1 hora antes</option>
+          <option value="120">2 horas antes</option>
+          <option value="1440">1 dia antes</option>
+          <option value="2880">2 dias antes</option>
+          <option value="10080">1 semana antes</option>
+        </select>
       </F>
       <label className="flex items-center gap-2 text-sm text-ink-2 sm:col-span-2">
         <input type="checkbox" name="important" className="size-4 accent-[#c9b37e]" /> Compromisso importante
